@@ -1,23 +1,22 @@
-name: Kubescape Demo
+name: Kubescape Security Scan
 
 on:
-    push:
-        branches: [ main ]
-    pull_request:
-        branches: [ main ]
+  push:
+    branches: [ main ]
+  pull_request:
+    branches: [ main ]
 
 jobs:
-    nsa-security-check:
-        runs-on: ubuntu-latest
+  kubescape-scan:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
 
-        steps:
-            - name: Checkout
-              uses: actions/checkout@v5
-            
-            - name: Install Kubescape
-              run: |
-                curl -s https://raw.githubusercontent.com/armosec/kubescape/master/install.sh | /bin/bash
-                echo "$HOME/.kubescape/bin" >> $GITHUB_PATH
-            
-            - name: Scan YAML files
-              run: kubescape scan framework nsa *.yml
+      - name: Kubescape Scan (NSA Framework)
+        uses: kubescape/github-action@main
+        with:
+          files: "*.yml"
+          frameworks: nsa
+          format: pretty
+          failedThreshold: 0
